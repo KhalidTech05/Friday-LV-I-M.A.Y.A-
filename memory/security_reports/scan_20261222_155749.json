@@ -1,0 +1,34 @@
+{
+  "mode": "custom",
+  "timestamp": "2026-12-22T15:57:49",
+  "platform": "Linux",
+  "defender": {
+    "available": false,
+    "error": "Windows Defender runs on Windows only"
+  },
+  "filesystem_scan": {
+    "roots": [
+      "/tmp/tmpu7h_ck8b/sample_folder"
+    ],
+    "scanned_files": 1,
+    "skipped_errors": 0,
+    "finding_counts": {
+      "HIGH": 1,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "truncated": false,
+    "findings": [
+      {
+        "path": "/tmp/tmpu7h_ck8b/sample_folder/doc.pdf.scr",
+        "severity": "HIGH",
+        "reasons": [
+          "double_extension (.pdf.scr)"
+        ],
+        "size_bytes": 4,
+        "modified": "2026-12-22T15:57:49",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      }
+    ]
+  }
+}

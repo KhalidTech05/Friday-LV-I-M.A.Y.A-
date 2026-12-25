@@ -1,0 +1,64 @@
+# New-MARK — what never belongs in the repository.
+# NOTE: git does not support trailing comments. Keep every comment on its own line.
+
+# ---- Secrets ----
+.env
+.env.*
+!.env.example
+config/api_keys.json
+config/certs/
+config/whatsapp_web/
+**/token*.json
+**/client_secret*.json
+*credentials*.json
+
+# ---- Personal data the assistant accumulates ----
+memory/long_term.json
+memory/routines.json
+memory/tasks/
+memory/*.db
+config/project_briefs/
+reports/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+ENV/
+
+# ---- Android (also covered by android/.gitignore) ----
+android/build/
+android/app/build/
+android/.gradle/
+android/.kotlin/
+android/.idea/
+android/local.properties
+android/.maya_backup/
+*.apk
+*.aab
+
+# ---- Archives, editors, OS, runtime output ----
+*.7z
+*.zip
+.vscode/
+.idea/
+*.iml
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+logs/
+downloads/
+screenshots/
+
+# ---- Self-evolution runtime ----
+plugins_staging/
+memory/evolution/

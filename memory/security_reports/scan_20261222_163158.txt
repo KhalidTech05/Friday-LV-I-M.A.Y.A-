@@ -1,0 +1,5 @@
+MAYA Security Scan (custom) — VERDICT: WARNING — 2026-12-22T16:31:58
+Read-only report unless remove_pua/quarantine/delete was requested.
+Defender: unavailable (Windows Defender runs on Windows only)
+Files scanned: 1 (skipped/locked: 0) | HIGH=1 MEDIUM=0 LOW=0
+  [HIGH] /tmp/tmpg9aa1j7c/sample_folder/doc.pdf.scr (double_extension (.pdf.scr))
