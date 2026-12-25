@@ -62,3 +62,8 @@ screenshots/
 # ---- Self-evolution runtime ----
 plugins_staging/
 memory/evolution/
+
+memory/*.sqlite3
+memory/*.sqlite*
+memory/security_reports/
+memory/ui_theme.txt
