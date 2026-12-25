@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -23,25 +23,28 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Install lightweight test dependencies
+        run: python -m pip install --upgrade pip fastapi uvicorn cryptography httpx numpy
+
       - name: Syntax check (compileall)
         run: python -m compileall -q actions dashboard gui maya memory plugins providers telegram_bot main.py setup.py ui.py
 
       - name: Run unit & security test suite
         run: |
           python -m unittest \
-            actions/test_proactive.py \
-            actions/test_security_scan.py \
-            actions/test_self_evolution.py \
-            dashboard/test_dashboard_security.py \
-            maya/test_identity.py \
-            maya/test_clap_wake.py \
-            maya/test_voice_interrupt.py \
-            maya/test_wake_word_contract.py \
-            maya/test_phase13.py \
-            maya/test_phase14.py \
-            maya/actions/test_policy.py \
-            maya/assistant/test_runtime.py \
-            maya/knowledge/test_ledger.py \
-            maya/modeling/test_router.py \
-            maya/tasks/test_team.py \
-            memory/test_store.py
+            actions.test_proactive \
+            actions.test_security_scan \
+            actions.test_self_evolution \
+            dashboard.test_dashboard_security \
+            maya.test_identity \
+            maya.test_clap_wake \
+            maya.test_voice_interrupt \
+            maya.test_wake_word_contract \
+            maya.test_phase13 \
+            maya.test_phase14 \
+            maya.actions.test_policy \
+            maya.assistant.test_runtime \
+            maya.knowledge.test_ledger \
+            maya.modeling.test_router \
+            maya.tasks.test_team \
+            memory.test_store
