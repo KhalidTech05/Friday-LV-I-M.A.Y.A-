@@ -352,5 +352,5 @@ Keys, memory and reports are stored on your PC in `config/` and `memory/`. Do no
 
 Personal and non-commercial use only. Licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/); see [LICENSE](LICENSE).
 
-Based on [Mark LVII by FatihMakes](https://github.com/FatihMakes/Mark-LVIII) ([YouTube](https://www.youtube.com/@FatihMakes)), modified by **khalidTech**.
+Based on [Mark LVII by FatihMakes](https://github.com/FatihMakes/Mark-LVIII), modified by **khalidTech**.
 Original work: Copyright © 2026 FatihMakes.
