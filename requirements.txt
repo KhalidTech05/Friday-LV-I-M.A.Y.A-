@@ -54,7 +54,7 @@ send2trash                   # file_controller — recoverable deletes
 python-pptx                  # file_processor — presentation reading
 
 # ── Remote dashboard (control from your phone) ────────────────────────────────
-fastapi>=0.110,<1
+fastapi>=0.168.4,<1
 uvicorn[standard]>=0.27,<1
 cryptography>=42,<50
 python-multipart>=0.0.9,<1
