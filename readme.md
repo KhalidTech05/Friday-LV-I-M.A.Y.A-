@@ -1,4 +1,4 @@
-# 🌸 M.A.Y.A. — Friday LV I
+﻿# 🌸 M.A.Y.A. — Friday LV I
 ### A Cross-Platform Personal AI Assistant — By khalidTech
 
 A voice assistant that hears, sees, speaks and controls your computer, with an Android app to reach it from your phone. Runs on Windows, macOS and Linux, on the Gemini Live API or on the engine you choose.
@@ -54,7 +54,7 @@ HTTPS dashboard, device sessions that expire after 30 days, and no plain HTTP fr
 ## ⚡ Quick Start
 
 ```bash
-git clone https://github.com/khalidox-05/Friday-LV-I-M.A.Y.A-.git
+git clone https://github.com/KhalidTech05/Friday-LV-I-M.A.Y.A-.git
 cd Friday-LV-I-M.A.Y.A-
 python setup.py
 python main.py
