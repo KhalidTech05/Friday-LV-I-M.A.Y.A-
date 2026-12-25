@@ -24,7 +24,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install lightweight test dependencies
-        run: python -m pip install --upgrade pip fastapi uvicorn cryptography httpx numpy
+        run: python -m pip install --upgrade pip fastapi uvicorn cryptography httpx numpy python-multipart
 
       - name: Syntax check (compileall)
         run: python -m compileall -q actions dashboard gui maya memory plugins providers telegram_bot main.py setup.py ui.py
