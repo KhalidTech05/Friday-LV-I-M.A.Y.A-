@@ -10,6 +10,7 @@ Install deps:  pip install fastapi "uvicorn[standard]" cryptography
 """
 
 import asyncio
+import os
 import base64
 import hashlib
 import re
@@ -83,8 +84,14 @@ def _get_gemini_key() -> str | None:
 _KEY_CHARS = [c for c in (string.ascii_uppercase + string.digits)
               if c not in ('O', 'I', 'L', '0', '1')]
 
-# ── AES-256-CBC ───────────────────────────────────────────────────────────────
+# ── AES-256-GCM ───────────────────────────────────────────────────────────────
+MAX_COMMAND_LENGTH = 4000
 _AES_SALT = b'MAYA-DASHBOARD-v1'
+try:
+    from maya.logging_utils import get_logger as _get_logger
+    _log = _get_logger("maya.dashboard")
+except Exception:
+    _log = None
 
 
 # Rounds for the pairing key -> AES key derivation.
@@ -756,6 +763,53 @@ class DashboardServer:
         return key
 
     @staticmethod
+    def _security_mode() -> str:
+        """Explicit command transport security mode: 'encrypted' or 'compat'.
+
+        Precedence:
+          1. Env var MAYA_DASHBOARD_SECURITY_MODE ('encrypted' | 'compat')
+          2. config/api_keys.json -> dashboard_security_mode
+          3. config/api_keys.json -> require_encrypted_commands (bool)
+          4. Default: 'encrypted' when HTTPS is enabled, otherwise 'compat'
+        """
+        env_mode = os.getenv("MAYA_DASHBOARD_SECURITY_MODE", "").strip().lower()
+        if env_mode in ("encrypted", "compat"):
+            return env_mode
+        try:
+            with open(BASE_DIR / "config" / "api_keys.json", "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+            raw_mode = str(cfg.get("dashboard_security_mode") or "").strip().lower()
+            if raw_mode in ("encrypted", "compat"):
+                return raw_mode
+            if "require_encrypted_commands" in cfg:
+                return "encrypted" if bool(cfg["require_encrypted_commands"]) else "compat"
+        except Exception:
+            pass
+        return "encrypted" if DashboardServer._ssl_enabled() else "compat"
+
+    def _decrypt_or_validate_command(self, token: str, enc: str, plain: str) -> tuple[str | None, str | None, int]:
+        """Validate command payload against explicit security_mode and MAX_COMMAND_LENGTH.
+
+        Returns (text, error_message, http_status).
+        """
+        mode = self._security_mode()
+        if enc:
+            text = self._decrypt(token, enc)
+            if text is None:
+                if _log:
+                    _log.warning("Rejected command: decryption failed")
+                return None, "Decryption failed", 400
+        else:
+            if mode == "encrypted":
+                if _log:
+                    _log.warning("Rejected plaintext command under security_mode=encrypted")
+                return None, "Encrypted command required", 400
+            text = (plain or "").strip()
+        if len(text) > MAX_COMMAND_LENGTH:
+            return None, f"Command exceeds max_command_length ({MAX_COMMAND_LENGTH})", 413
+        return text, None, 200
+
+    @staticmethod
     def _ssl_enabled() -> bool:
         """Is HTTPS switched on? On unless "dashboard_https" is false.
 
@@ -1028,12 +1082,13 @@ class DashboardServer:
             body  = await req.json()
             token = req.headers.get("authorization", "").removeprefix("Bearer ").strip()
             enc   = body.get("enc", "")
-            if enc:
-                text = self._decrypt(token, enc)
-                if text is None:
-                    return JSONResponse({"error": "Decryption failed"}, status_code=400)
-            else:
-                text = (body.get("text") or "").strip()
+            plain = body.get("text") or ""
+            text, err, status = self._decrypt_or_validate_command(token, enc, plain)
+            if err is not None:
+                return JSONResponse(
+                    {"error": err, "security_mode": self._security_mode()},
+                    status_code=status,
+                )
             if text:
                 await self._command_queue.put(text)
                 if self._wake_callback:
@@ -1046,7 +1101,9 @@ class DashboardServer:
                 return JSONResponse({"error": "Unauthorized"}, status_code=401)
             return JSONResponse({
                 "ok": True,
-                "max_command_length": 4000,
+                "max_command_length": MAX_COMMAND_LENGTH,
+                "security_mode": self._security_mode(),
+                "encryption_required": self._security_mode() == "encrypted",
                 "phone_audio": True,
                 "audio_ws_path": "/ws/phone-audio",
                 "audio_sample_rate": 16000,
@@ -1196,7 +1253,15 @@ class DashboardServer:
                     data = await websocket.receive_json()
                     if data.get("type") == "command":
                         enc = data.get("enc", "")
-                        t   = self._decrypt(tok, enc) if enc else (data.get("text") or "").strip()
+                        plain = data.get("text") or ""
+                        t, err, _status = self._decrypt_or_validate_command(tok, enc, plain)
+                        if err is not None:
+                            await websocket.send_json({
+                                "type": "error",
+                                "error": err,
+                                "security_mode": self._security_mode(),
+                            })
+                            continue
                         if t:
                             await self._command_queue.put(t)
                             if self._wake_callback:

@@ -26,9 +26,12 @@ MODEL_PLANNER    = gemini.SMART
 MODEL_WRITER     = gemini.SMART
 
 def _get_api_key() -> str:
-    with open(API_CONFIG_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)["gemini_api_key"]
-
+    """Unified API key lookup via maya.secrets_store (OS keyring -> api_keys.json)."""
+    try:
+        from maya.secrets_store import get_api_key
+        return get_api_key("gemini_api_key", env_var="GEMINI_API_KEY")
+    except Exception:
+        return ""
 
 def _coding_provider() -> str:
     """The service chosen under ENGINE & PROVIDERS → CODING, or ''."""

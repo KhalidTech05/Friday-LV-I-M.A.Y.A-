@@ -15,7 +15,7 @@ import sys
 import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Any, Callable, Optional, Protocol, TypedDict, runtime_checkable
 
 from memory.config_manager import get_plugin_enabled, get_plugin_config
 
@@ -46,6 +46,28 @@ def _opt_tier(value) -> Optional[str]:
 def _opt_text(value) -> Optional[str]:
     text = str(value or "").strip()
     return text or None
+
+
+
+class PluginSpec(TypedDict, total=False):
+    """Typed contract for a module-level PLUGIN declaration dict."""
+    name: str
+    description: str
+    parameters: dict[str, Any]
+    behavior: str
+    scheduling: str
+    tier: str
+
+
+@runtime_checkable
+class PluginRunner(Protocol):
+    """Typed protocol for a plugin's run() entrypoint."""
+    def __call__(
+        self,
+        parameters: dict[str, Any],
+        player: Any = None,
+        session_memory: Any = None,
+    ) -> str: ...
 
 
 @dataclass

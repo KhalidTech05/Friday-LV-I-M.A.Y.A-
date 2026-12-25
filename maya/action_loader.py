@@ -32,7 +32,7 @@ import sys
 import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Any, Callable, Optional, Protocol, TypedDict, runtime_checkable
 
 _NAME_RE = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]{0,63}$")
 _DEFAULT_PARAMS = {"type": "OBJECT", "properties": {}}
@@ -94,6 +94,24 @@ def _opt_tier(value) -> Optional[str]:
 def _opt_text(value) -> Optional[str]:
     text = str(value or "").strip()
     return text or None
+
+
+
+class ActionSpec(TypedDict, total=False):
+    """Typed contract for a module-level TOOL declaration dict."""
+    name: str
+    description: str
+    parameters: dict[str, Any]
+    handler: Callable[..., Any]
+    behavior: str
+    scheduling: str
+    tier: str
+
+
+@runtime_checkable
+class ActionHandler(Protocol):
+    """Typed protocol for an action handler callable."""
+    def __call__(self, parameters: dict[str, Any], **ctx: Any) -> Any: ...
 
 
 @dataclass

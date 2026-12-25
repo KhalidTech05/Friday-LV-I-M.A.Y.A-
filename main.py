@@ -341,9 +341,12 @@ def _render_prompt(template: str, values: dict) -> str:
 
 
 def _get_api_key() -> str:
-    with open(API_CONFIG_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)["gemini_api_key"]
-
+    """Unified API key lookup via maya.secrets_store (OS keyring -> api_keys.json)."""
+    try:
+        from maya.secrets_store import get_api_key
+        return get_api_key("gemini_api_key", env_var="GEMINI_API_KEY")
+    except Exception:
+        return ""
 
 def _gemini_usable() -> bool:
     """A Gemini key is stored, and the user has not chosen to run without Gemini."""

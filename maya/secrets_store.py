@@ -7,6 +7,7 @@ when `keyring` is not installed. Never logs or returns secret values in error st
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 SERVICE_NAME = "MAYA_Assistant"
@@ -103,3 +104,24 @@ def delete_secret(key: str, *, fallback_file: Path | None = None) -> bool:
         except Exception:
             pass
     return removed
+
+
+def get_api_key(
+    key: str = "gemini_api_key",
+    default: str = "",
+    *,
+    env_var: str | None = None,
+    fallback_file: Path | None = None,
+) -> str:
+    """Unified API key lookup: OS keyring -> config/api_keys.json -> optional env var.
+
+    Use this instead of reading config/api_keys.json directly in modules.
+    """
+    val = get_secret(key, fallback_file=fallback_file)
+    if val:
+        return val
+    if env_var:
+        env_val = os.getenv(env_var, "").strip()
+        if env_val:
+            return env_val
+    return default

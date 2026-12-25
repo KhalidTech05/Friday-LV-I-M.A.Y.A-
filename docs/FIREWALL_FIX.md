@@ -1,7 +1,7 @@
 Maya / MAYA Remote Control firewall fix
 
 Replace this file in the desktop application project:
-  New-MARK/dashboard/server.py
+  Friday-LV-I-M.A.Y.A-/dashboard/server.py
 
 Then close every running Maya/J.A.R.V.I.S process and launch again using the desktop shortcut.
 When opening Remote Control, accept the Windows elevation prompt if one appears.

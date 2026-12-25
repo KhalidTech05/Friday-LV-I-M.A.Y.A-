@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Syntax check (compileall)
+        run: python -m compileall -q actions dashboard gui maya memory plugins providers telegram_bot main.py setup.py ui.py
+
+      - name: Run unit & security test suite
+        run: |
+          python -m unittest \
+            actions/test_proactive.py \
+            actions/test_security_scan.py \
+            actions/test_self_evolution.py \
+            dashboard/test_dashboard_security.py \
+            maya/test_identity.py \
+            maya/test_clap_wake.py \
+            maya/test_voice_interrupt.py \
+            maya/test_wake_word_contract.py \
+            maya/test_phase13.py \
+            maya/test_phase14.py \
+            maya/actions/test_policy.py \
+            maya/assistant/test_runtime.py \
+            maya/knowledge/test_ledger.py \
+            maya/modeling/test_router.py \
+            maya/tasks/test_team.py \
+            memory/test_store.py

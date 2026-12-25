@@ -25,10 +25,13 @@ def _get_base_dir() -> Path:
     return Path(__file__).resolve().parent.parent
 
 def _get_api_key() -> str:
-    path = _get_base_dir() / "config" / "api_keys.json"
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)["gemini_api_key"]
-    
+    """Unified API key lookup via maya.secrets_store (OS keyring -> api_keys.json)."""
+    try:
+        from maya.secrets_store import get_api_key
+        return get_api_key("gemini_api_key", env_var="GEMINI_API_KEY")
+    except Exception:
+        return ""
+
 def _get_desktop() -> Path:
     if _OS == "Linux":
         xdg = os.environ.get("XDG_DESKTOP_DIR", "")
