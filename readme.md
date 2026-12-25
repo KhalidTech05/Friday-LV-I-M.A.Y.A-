@@ -1117,3 +1117,5 @@ New-MARK is a personal fork of **MARK LVII by FatihMakes**, used under CC BY-NC 
 | automatic cycle | Every six hours, when enabled and new signals exist, MAYA may prepare a tested draft in `plugins_staging/`. It never installs automatically. Say `review` to inspect and approve a draft. |
 
 Rules the model cannot change: **off by default** (say "enable self evolution", then click); plugins only (never `actions/`, `maya/`, `config/`); never overwrites a file or reuses a tool name; `eval`/`exec`/`__import__`, Qt, `ctypes` and any mention of key files are rejected; `subprocess`, sockets, network and file deletion are shown as **warnings** on the confirmation screen. A static check can be bypassed, so read the code on screen before you click. Automatic evolution is draft-only and capped at three pending drafts. Existing-plugin replacements keep timestamped backups under `memory/evolution/backups/`. Log: `memory/evolution/log.md`.
+#   F r i d a y - L V - I - M . A . Y . A -  
+ 
